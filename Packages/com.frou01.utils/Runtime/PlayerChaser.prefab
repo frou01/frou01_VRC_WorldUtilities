@@ -44,7 +44,7 @@ GameObject:
   - component: {fileID: 4300111333800448944}
   - component: {fileID: 7124809858669520797}
   - component: {fileID: 6176608573154324697}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: PlayerChaser
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -110,6 +110,7 @@ MonoBehaviour:
   interactText: Use
   interactTextGO: {fileID: 0}
   proximity: 2
+  OutlineRenderers: []
   SynchronizePosition: 0
   AllowCollisionOwnershipTransfer: 0
   Reliable: 0

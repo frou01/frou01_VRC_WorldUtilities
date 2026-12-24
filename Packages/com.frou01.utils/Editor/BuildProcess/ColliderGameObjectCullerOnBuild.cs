@@ -25,10 +25,12 @@ namespace frou01.util.editor
         {
             List<ColliderOcclusionPortal> targetCOP = new List<ColliderOcclusionPortal>();
             List<ColliderBaseLOD> targetCBL = new List<ColliderBaseLOD>();
+            List<ColliderAnimatedObjectCuller> targetCACs = new List<ColliderAnimatedObjectCuller>();
             foreach (GameObject obj in scene.GetRootGameObjects())
             {
                 targetCOP.AddRange(obj.GetComponentsInChildren<ColliderOcclusionPortal>(true));
                 targetCBL.AddRange(obj.GetComponentsInChildren<ColliderBaseLOD>(true));
+                targetCACs.AddRange(obj.GetComponentsInChildren<ColliderAnimatedObjectCuller>(true));
             }
             foreach (ColliderBaseLOD currentCBL in targetCBL)
             {
@@ -89,6 +91,47 @@ namespace frou01.util.editor
                     //Debug.Log("SetUp" + obj.name);
                     obj.GetComponent<OcclusionPortal>().open = false;
                 }
+            }
+            foreach (ColliderAnimatedObjectCuller currentCAC in targetCACs)
+            {
+                if (currentCAC == null) continue;
+                List<GameObject> cullingObjects = new List<GameObject>();
+                foreach (GameObject root in currentCAC.AnimatedObjectsRoots)
+                {
+                    if (root == null)
+                    {
+                        Debug.LogWarning("[ColliderGameObjectCullerOnBuild] AnimatedObjectsRoots has missing : " + GetPath(currentCAC.transform), currentCAC);
+                        continue;
+                    }
+                    // Animatorを持つノードとその祖先（rootまで）は止めない
+                    HashSet<Transform> keepActive = new HashSet<Transform>();
+                    foreach (Animator animator in root.GetComponentsInChildren<Animator>(true))
+                    {
+                        for (Transform t = animator.transform; t != null; t = t.parent)
+                        {
+                            if (!keepActive.Add(t) || t == root.transform) break; // 登録済みなら祖先も登録済み
+                        }
+                    }
+                    CollectCullingObjects(root.transform, keepActive, cullingObjects);
+                }
+                currentCAC.cullingObjects = cullingObjects.ToArray();
+            }
+        }
+
+        // keepActiveに無いノードは丸ごとculling対象にして非アクティブにし、それより下は辿らない
+        // 元々非アクティブなノードは、Enterでアクティブにしてしまわないよう子孫ごと対象外にする
+        private void CollectCullingObjects(Transform t, HashSet<Transform> keepActive, List<GameObject> result)
+        {
+            if (!t.gameObject.activeSelf) return;
+            if (!keepActive.Contains(t))
+            {
+                result.Add(t.gameObject);
+                t.gameObject.SetActive(false);
+                return;
+            }
+            foreach (Transform child in t)
+            {
+                CollectCullingObjects(child, keepActive, result);
             }
         }
 
