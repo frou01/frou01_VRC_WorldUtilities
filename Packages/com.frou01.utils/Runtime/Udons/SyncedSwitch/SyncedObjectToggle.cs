@@ -19,9 +19,17 @@ namespace frou01.util
         [SerializeField] Transform[] target_ToggleTrueTransform = new Transform[] { };
         bool[] GameObjectInitialActive = new bool[0];
 
-        [UdonSynced] bool SyncedToggleState = false;
+        [UdonSynced] bool syncedToggleState = false;
+        public bool SyncedToggleState
+        {
+            get => syncedToggleState;
+        }
         [Tooltip("Initial state. FALSE: keep hierarchy state. TRUE: inverse hierarchy state.")]
         [SerializeField] bool toggleState = false;
+        public bool ToggleState
+        {
+            get => toggleState;
+        }
         [Tooltip("Ignore sync")]
         [SerializeField] bool LocalMode;
 
@@ -91,33 +99,33 @@ namespace frou01.util
         {
             Networking.SetOwner(Networking.LocalPlayer, gameObject);
             toggleState = !toggleState;
-            if (!LocalMode) SyncedToggleState = toggleState;
+            if (!LocalMode) syncedToggleState = toggleState;
             CheckInitAndApply();
             RequestSerialization();
         }
         public void setTRUE()
         {
             toggleState = true;
-            if (!LocalMode) SyncedToggleState = toggleState;
+            if (!LocalMode) syncedToggleState = toggleState;
             CheckInitAndApply();
         }
         public void setFALSE()
         {
             toggleState = false;
-            if (!LocalMode) SyncedToggleState = toggleState;
+            if (!LocalMode) syncedToggleState = toggleState;
             CheckInitAndApply();
         }
         public void setState(bool state)
         {
             toggleState = state;
-            if (!LocalMode) SyncedToggleState = toggleState;
+            if (!LocalMode) syncedToggleState = toggleState;
             CheckInitAndApply();
         }
 
         public override void OnDeserialization()
         {
             base.OnDeserialization();
-            if (!LocalMode) toggleState = SyncedToggleState;
+            if (!LocalMode) toggleState = syncedToggleState;
             CheckInitAndApply();
         }
 
