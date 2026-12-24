@@ -8,9 +8,9 @@ namespace frou01.util
 {
     public class AnimatorSleeper_UdonBehaviour : UdonSharpBehaviour
     {
-        int isActiveHash;
+        int isActiveHash = 0;
 
-        float delayer;
+        [SerializeField] float delayer;
 
         [SerializeField] public Animator animator;
         [SerializeField] public float waitTime = 2;
@@ -21,8 +21,12 @@ namespace frou01.util
         }
         public void Update()
         {
+            if(isActiveHash == 0)
+            {
+                this.Start();
+            }
             //Debug.Log("debug animator enabled" + animator.enabled);
-            if (animator.GetFloat(isActiveHash) == 0 && animator.enabled)
+            if (animator.GetFloat(isActiveHash) < 0.5f && animator.enabled)
             {
                 //Debug.Log("debug_disabling");
                 if (delayer > waitTime)
@@ -36,7 +40,7 @@ namespace frou01.util
             {
                 ResetCount();
             }
-            enabled = false;
+            this.gameObject.SetActive(false);
         }
         public void ResetCount()
         {

@@ -8,8 +8,8 @@ namespace frou01.util.placeholder
 {
     public class AnimatorSleeper : MonoBehaviour, IUdonPlaceHolder
     {
-        [FormerlySerializedAs("animator")]
-        [SerializeField] public Animator animator;
+        //[FormerlySerializedAs("animator")]
+        //[SerializeField] public Animator animator;
         [FormerlySerializedAs("waitTime")]
         [SerializeField] public float waitTime = 2;
 
@@ -21,8 +21,9 @@ namespace frou01.util.placeholder
             UdonBehaviour backingUB = UdonSharpEditor.UdonSharpEditorUtility.GetBackingUdonBehaviour(udon_Sleeper);
             while (UnityEditorInternal.ComponentUtility.MoveComponentUp(backingUB)) ;
 
-            udon_Sleeper.animator = this.animator;
+            udon_Sleeper.animator = this.GetComponentInParent<Animator>();
             udon_Sleeper.waitTime = this.waitTime;
+            udon_Sleeper.gameObject.SetActive(false);
 
             Object.DestroyImmediate(this);
 #endif
